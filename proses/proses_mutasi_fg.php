@@ -17,7 +17,7 @@ include "config/database.php";
     $stmt->bindParam(':tgl_akhir', $tgl_akhir);
     $stmt->execute();
 
-    $sql = "INSERT INTO tampung_mutasi_fg(kode_fg, qty_keluar) SELECT kode, SUM(qty_keluar) FROM (SELECT kode_produk AS kode, SUM(qty) AS qty_keluar FROM expor WHERE tgl_peb BETWEEN :tgl_awal AND :tgl_akhir GROUP BY kode_produk UNION ALL SELECT kode_barang AS kode, SUM(qty) AS qty_keluar FROM scrap WHERE tanggal BETWEEN :tgl_awal AND :tgl_akhir AND kode_barang LIKE 'FG%' GROUP BY kode_barang) x GROUP BY kode ON CONFLICT (kode_fg) DO UPDATE SET qty_keluar = EXCLUDED.qty_keluar;";
+    $sql = "INSERT INTO tampung_mutasi_fg(kode_fg, qty_keluar) SELECT kode, SUM(qty_keluar) FROM (SELECT kode_produk AS kode, SUM(qty) AS qty_keluar FROM expor e JOIN mutasi_fg_out f ON e.nomor_peb = f.no_peb AND e.kode_produk = f.kode_barang WHERE f.status = 'TERIMA' AND tgl_peb BETWEEN :tgl_awal AND :tgl_akhir GROUP BY kode_produk UNION ALL SELECT kode_barang AS kode, SUM(qty) AS qty_keluar FROM scrap WHERE tanggal BETWEEN :tgl_awal AND :tgl_akhir AND kode_barang LIKE 'FG%' GROUP BY kode_barang) x GROUP BY kode ON CONFLICT (kode_fg) DO UPDATE SET qty_keluar = EXCLUDED.qty_keluar;";
     $stmt = $conn->prepare($sql);
     $stmt->bindParam(':tgl_awal', $tgl_awal);
     $stmt->bindParam(':tgl_akhir', $tgl_akhir);
